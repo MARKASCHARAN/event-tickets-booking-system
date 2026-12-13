@@ -19,8 +19,39 @@ const authRateLimiter = rateLimit({
   skip: () => process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST),
 });
 
+function isAllowedOrigin(origin?: string): boolean {
+  if (!origin) {
+    return true;
+  }
+
+  const normalizedOrigin = origin.replace(/\/+$/, '');
+  const envOrigins = (process.env.FRONTEND_URL ?? '')
+    .split(',')
+    .map((item) => item.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  const allowedOrigins = new Set([
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    ...envOrigins,
+  ]);
+
+  if (allowedOrigins.has(normalizedOrigin)) {
+    return true;
+  }
+
+  return /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalizedOrigin);
+}
+
 app.use(helmet());
-app.use(cors());
+app.use(
+  cors({
+    origin(origin, callback) {
+      callback(null, isAllowedOrigin(origin));
+    },
+    credentials: true,
+  })
+);
 app.use(express.json({ limit: '10kb' }));
 
 app.get('/api/health', async (_req: Request, res: Response) => {

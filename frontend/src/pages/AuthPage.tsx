@@ -24,7 +24,7 @@ const AUTH_HIGHLIGHTS = [
     icon: Users,
     title: 'Real-time seat availability',
     description:
-      'See exact ticket counts in real time and reserve your spots instantly.',
+      'See exact ticket counts in real time and reserve your spots in seconds.',
   },
   {
     icon: Lock,
