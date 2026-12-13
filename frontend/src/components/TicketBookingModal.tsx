@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import {
   AlertCircle,
   Calendar,
+  CheckCircle2,
   MapPin,
   Minus,
   Plus,
@@ -9,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { ApiError, apiClient } from '@/api/client';
+import { TicketCard } from '@/components/ui/ticket-card';
 import type { BookingItem, EventItem } from '@/types/api';
 
 interface TicketBookingModalProps {
@@ -16,6 +18,7 @@ interface TicketBookingModalProps {
   token: string;
   onClose: () => void;
   onSuccess: (booking: BookingItem, event: EventItem) => void;
+  onViewBookings?: () => void;
 }
 
 export function TicketBookingModal({
@@ -23,10 +26,14 @@ export function TicketBookingModal({
   token,
   onClose,
   onSuccess,
+  onViewBookings,
 }: TicketBookingModalProps) {
   const [rawTickets, setRawTickets] = useState('1');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmedBooking, setConfirmedBooking] = useState<BookingItem | null>(
+    null
+  );
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -68,6 +75,7 @@ export function TicketBookingModal({
     setIsSubmitting(true);
     try {
       const booking = await apiClient.bookTickets(token, event.id, parsedTickets);
+      setConfirmedBooking(booking);
       onSuccess(booking, event);
     } catch (err) {
       if (err instanceof ApiError) {
@@ -79,6 +87,87 @@ export function TicketBookingModal({
       setIsSubmitting(false);
     }
   };
+
+  if (confirmedBooking) {
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ticket-confirmed-title"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) {
+            onClose();
+          }
+        }}
+      >
+        <div className="w-full max-w-xl rounded-3xl border border-white/15 bg-[#0b080d] p-6 sm:p-8 shadow-[0_25px_90px_rgba(0,0,0,0.9)]">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-500/35 bg-emerald-500/15 text-emerald-400">
+                <CheckCircle2 className="h-5 w-5" />
+              </span>
+              <div>
+                <h2
+                  id="ticket-confirmed-title"
+                  className="font-instrument text-3xl tracking-tight text-white"
+                >
+                  Booking Confirmed
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Your seats are reserved. Tap the ticket stub to detach it.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="rounded-lg border border-white/10 bg-zinc-900 p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="mt-6 flex justify-center">
+            <TicketCard
+              bookingId={confirmedBooking.id}
+              eventCode={event.eventCode}
+              eventName={event.name}
+              venue={event.venue}
+              dateTime={event.dateTime}
+              tickets={confirmedBooking.tickets}
+              totalPrice={confirmedBooking.totalPrice}
+              status={confirmedBooking.status}
+            />
+          </div>
+
+          <div className="mt-6 flex flex-col sm:flex-row items-center gap-3">
+            {onViewBookings && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onViewBookings();
+                }}
+                className="w-full sm:flex-1 rounded-xl border border-white/15 bg-secondary px-4 py-2.5 text-sm font-semibold text-zinc-100 hover:bg-zinc-700 cursor-pointer"
+              >
+                View My Bookings
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-full sm:flex-1 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_6px_20px_rgba(123,57,252,0.4)] hover:bg-[#6a28eb] cursor-pointer"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -142,10 +231,20 @@ export function TicketBookingModal({
         {error && (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-200"
+            className="mt-4 flex items-start justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-200"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
-            <span>{error}</span>
+            <div className="flex items-start gap-2">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+              <span>{error}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setError(null)}
+              aria-label="Dismiss error"
+              className="rounded p-0.5 text-red-300 hover:bg-red-500/20 hover:text-white cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
           </div>
         )}
 
@@ -202,7 +301,7 @@ export function TicketBookingModal({
 
           <div className="flex items-center justify-between rounded-xl border border-primary/30 bg-primary/10 px-4 py-3">
             <span className="text-xs font-medium text-zinc-200">
-              Total Price (Locked Snapshot)
+              Total Price
             </span>
             <span className="font-cabin text-xl font-bold text-white">
               ${liveTotal.toFixed(2)}
@@ -232,4 +331,3 @@ export function TicketBookingModal({
     </div>
   );
 }
-

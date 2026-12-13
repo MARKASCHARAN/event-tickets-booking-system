@@ -26,6 +26,16 @@ export interface EventItem {
   updatedAt: string;
 }
 
+export interface EventPayload {
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: string;
+  dateTime: string;
+  ticketPrice: number;
+  seatsAvailable: number;
+}
+
 export type BookingStatus = 'confirmed' | 'cancelled';
 
 export interface BookingItem {
@@ -38,6 +48,10 @@ export interface BookingItem {
   status: BookingStatus;
 }
 
+export interface BookingWithEventItem extends BookingItem {
+  event: EventItem;
+}
+
 export interface EventSearchParams {
   name?: string;
   venue?: string;
@@ -47,4 +61,3 @@ export interface EventSearchParams {
   minPrice?: string;
   maxPrice?: string;
 }
-

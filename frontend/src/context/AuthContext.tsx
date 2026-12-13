@@ -21,13 +21,13 @@ interface AuthContextValue {
   user: AuthUser | null;
   isAuthenticated: boolean;
   isAdmin: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<AuthUser>;
   register: (
     name: string,
     email: string,
     password: string,
     role?: Role
-  ) => Promise<void>;
+  ) => Promise<AuthUser>;
   logout: () => void;
 }
 
@@ -66,17 +66,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(
-    async (email: string, password: string) => {
+    async (email: string, password: string): Promise<AuthUser> => {
       const response = await apiClient.login({ email, password });
       persistAuth(response);
+      return response.user;
     },
     [persistAuth]
   );
 
   const register = useCallback(
-    async (name: string, email: string, password: string, role?: Role) => {
+    async (
+      name: string,
+      email: string,
+      password: string,
+      role?: Role
+    ): Promise<AuthUser> => {
       const response = await apiClient.register({ name, email, password, role });
       persistAuth(response);
+      return response.user;
     },
     [persistAuth]
   );
@@ -109,4 +116,3 @@ export function useAuth(): AuthContextValue {
   }
   return context;
 }
-

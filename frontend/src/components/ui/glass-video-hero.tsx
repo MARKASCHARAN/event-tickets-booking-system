@@ -96,7 +96,7 @@ export function GlassVideoHero() {
           {/* Subtext */}
           <p className="mx-auto mt-6 max-w-2xl font-cabin text-base leading-relaxed text-zinc-300 sm:text-lg">
             Browse upcoming concerts, conferences, and shows with real-time seat
-            availability, atomic reservations, and effortless booking management.
+            availability, instant ticket booking, and effortless pass management.
           </p>
 
           {/* CTA Buttons */}

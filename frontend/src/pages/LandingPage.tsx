@@ -4,21 +4,21 @@ import { GlassVideoHero } from '@/components/ui/glass-video-hero';
 const FEATURE_ITEMS = [
   {
     icon: Lock,
-    title: 'Atomic Seat Reservations',
+    title: 'Instant Ticket Booking',
     description:
-      'PostgreSQL row-level locking ensures seats are reserved accurately with zero overselling under high demand.',
+      'See live seat counts as they update and secure your tickets in seconds without double-booking.',
   },
   {
     icon: Search,
-    title: 'Multi-Criteria Discovery',
+    title: 'Smart Event Discovery',
     description:
       'Filter upcoming events instantly by name, venue, category, date range, and ticket price.',
   },
   {
     icon: ShieldCheck,
-    title: 'Immutable Pricing & Control',
+    title: 'Guaranteed Pricing & Flexibility',
     description:
-      'Your booked total price is locked at checkout, and eligible reservations can be cancelled before showtime.',
+      'Your checkout price stays locked, and you can cancel eligible bookings anytime before the event starts.',
   },
 ];
 
@@ -39,7 +39,7 @@ const STEPS = [
     step: '03',
     title: 'Reserve Seats Instantly',
     description:
-      'Pick your ticket count, review the locked total price, and get immediate booking confirmation.',
+      'Pick your ticket count, review your total price, and get your digital pass right away.',
   },
 ];
 
@@ -61,8 +61,8 @@ export function LandingPage() {
             Built for live events at scale
           </h2>
           <p className="mt-3 font-cabin text-base text-muted-foreground">
-            Every ticket reservation is backed by strict transactional guarantees
-            and real-time inventory updates.
+            Every reservation updates live seat availability right away so you
+            can book with confidence.
           </p>
         </div>
 
@@ -135,7 +135,7 @@ export function LandingPage() {
           </div>
           <div className="inline-flex items-center gap-2 text-xs text-muted-foreground">
             <CalendarCheck className="h-3.5 w-3.5 text-primary" />
-            <span>Real-time PostgreSQL seat inventory</span>
+            <span>Live seat availability &amp; instant digital passes</span>
           </div>
         </div>
       </footer>

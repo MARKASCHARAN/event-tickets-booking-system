@@ -1,0 +1,163 @@
+.tk {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 560px;
+  background: #f3ede0;
+  color: #18181b;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  overflow: visible;
+  font-family: 'Inter', sans-serif;
+}
+
+.tk__main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 26px 28px;
+  border-right: 2px dotted rgba(24, 24, 27, 0.28);
+}
+
+.tk__kicker {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #52525b;
+}
+
+.tk__event {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 32px;
+  line-height: 1.1;
+  margin: 8px 0 6px;
+  color: #09090b;
+}
+
+.tk__venue {
+  font-size: 13px;
+  color: #52525b;
+  margin-bottom: 20px;
+}
+
+.tk__seat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(24, 24, 27, 0.12);
+}
+
+.tk__seat dt {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #71717a;
+}
+
+.tk__seat dd {
+  font-size: 16px;
+  font-weight: 700;
+  color: #09090b;
+  margin: 2px 0 0;
+}
+
+.tk__notch {
+  position: absolute;
+  right: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #0b080d;
+  z-index: 2;
+}
+
+.tk__notch--t {
+  top: -10px;
+}
+
+.tk__notch--b {
+  bottom: -10px;
+}
+
+.tk__stub {
+  position: relative;
+  width: 148px;
+  flex-shrink: 0;
+  padding: 20px 14px;
+  background: #ede5d4;
+  border-top-right-radius: 16px;
+  border-bottom-right-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+  border: none;
+  color: #18181b;
+}
+
+.tk__stub:hover {
+  transform: translateX(4px) rotate(1.2deg);
+}
+
+.tk--torn .tk__stub {
+  transform: translate(12px, 6px) rotate(4deg);
+  opacity: 0.92;
+}
+
+.tk__stub-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #52525b;
+}
+
+.tk__bars {
+  width: 56px;
+  height: 34px;
+  background: repeating-linear-gradient(
+    90deg,
+    #18181b 0 2px,
+    transparent 2px 4px,
+    #18181b 4px 7px,
+    transparent 7px 9px
+  );
+  opacity: 0.85;
+}
+
+.tk__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  text-align: center;
+  color: #3f3f46;
+  word-break: break-all;
+}
+
+.tk__hint {
+  font-size: 10px;
+  font-weight: 600;
+  color: #7b39fc;
+}
+
+@media (max-width: 520px) {
+  .tk__main {
+    padding: 20px;
+  }
+
+  .tk__event {
+    font-size: 26px;
+  }
+
+  .tk__stub {
+    width: 116px;
+    padding: 16px 10px;
+  }
+}
+

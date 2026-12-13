@@ -2,42 +2,11 @@ import { useEffect } from 'react';
 import { NavbarSection2 } from '@/components/ui/navbar-section-2';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { RouterProvider, useRouter } from '@/context/RouterContext';
+import { AdminDashboardPage } from '@/pages/AdminDashboardPage';
 import { AuthPage } from '@/pages/AuthPage';
 import { EventsDashboardPage } from '@/pages/EventsDashboardPage';
 import { LandingPage } from '@/pages/LandingPage';
-
-function Part2Placeholder({ title }: { title: string }) {
-  const { isAuthenticated } = useAuth();
-  const { navigate } = useRouter();
-
-  useEffect(() => {
-    if (!isAuthenticated) {
-      navigate('/login');
-    }
-  }, [isAuthenticated, navigate]);
-
-  if (!isAuthenticated) {
-    return null;
-  }
-
-  return (
-    <main className="mx-auto max-w-3xl px-4 py-16 text-center">
-      <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-10 backdrop-blur-xl">
-        <h1 className="font-instrument text-4xl text-white">{title}</h1>
-        <p className="mt-2 font-cabin text-sm text-muted-foreground">
-          This view is scheduled for Frontend Part 2.
-        </p>
-        <button
-          type="button"
-          onClick={() => navigate('/events')}
-          className="mt-6 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-[#6a28eb] cursor-pointer"
-        >
-          Back to Upcoming Events
-        </button>
-      </div>
-    </main>
-  );
-}
+import { MyBookingsPage } from '@/pages/MyBookingsPage';
 
 function AppRoutes() {
   const { isAuthenticated, isAdmin } = useAuth();
@@ -48,9 +17,9 @@ function AppRoutes() {
       isAuthenticated &&
       (currentPath === '/' || currentPath === '/login' || currentPath === '/register')
     ) {
-      navigate('/events');
+      navigate(isAdmin ? '/admin' : '/events', { replace: true });
     }
-  }, [isAuthenticated, currentPath, navigate]);
+  }, [isAuthenticated, isAdmin, currentPath, navigate]);
 
   const renderPage = () => {
     switch (currentPath) {
@@ -63,13 +32,9 @@ function AppRoutes() {
       case '/events':
         return <EventsDashboardPage />;
       case '/bookings':
-        return <Part2Placeholder title="My Bookings" />;
+        return <MyBookingsPage />;
       case '/admin':
-        return isAdmin ? (
-          <Part2Placeholder title="Admin Panel" />
-        ) : (
-          <EventsDashboardPage />
-        );
+        return <AdminDashboardPage />;
       default:
         return isAuthenticated ? <EventsDashboardPage /> : <LandingPage />;
     }

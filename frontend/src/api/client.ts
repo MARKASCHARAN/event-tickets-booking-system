@@ -1,7 +1,9 @@
 import type {
   AuthResponse,
   BookingItem,
+  BookingWithEventItem,
   EventItem,
+  EventPayload,
   EventSearchParams,
   Role,
 } from '@/types/api';
@@ -103,6 +105,45 @@ export const apiClient = {
     });
   },
 
+  createEvent(token: string, payload: EventPayload): Promise<EventItem> {
+    return request<EventItem>('/events', {
+      method: 'POST',
+      token,
+      body: payload,
+    });
+  },
+
+  updateEvent(
+    token: string,
+    eventId: string,
+    payload: Partial<EventPayload>
+  ): Promise<EventItem> {
+    return request<EventItem>(`/events/${eventId}`, {
+      method: 'PUT',
+      token,
+      body: payload,
+    });
+  },
+
+  deleteEvent(token: string, eventId: string): Promise<void> {
+    return request<void>(`/events/${eventId}`, {
+      method: 'DELETE',
+      token,
+    });
+  },
+
+  addEventSeats(
+    token: string,
+    eventId: string,
+    seats: number
+  ): Promise<EventItem> {
+    return request<EventItem>(`/events/${eventId}/add-seats`, {
+      method: 'POST',
+      token,
+      body: { seats },
+    });
+  },
+
   bookTickets(
     token: string,
     eventId: string,
@@ -114,5 +155,15 @@ export const apiClient = {
       body: { tickets },
     });
   },
-};
 
+  getMyBookings(token: string): Promise<BookingWithEventItem[]> {
+    return request<BookingWithEventItem[]>('/bookings/me', { token });
+  },
+
+  cancelBooking(token: string, bookingId: string): Promise<BookingItem> {
+    return request<BookingItem>(`/bookings/${bookingId}/cancel`, {
+      method: 'POST',
+      token,
+    });
+  },
+};

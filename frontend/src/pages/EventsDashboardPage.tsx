@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   AlertCircle,
-  Calendar,
   CheckCircle2,
-  MapPin,
+  Plus,
   RotateCcw,
   Search,
   Ticket,
-  Users,
+  X,
 } from 'lucide-react';
 import { ApiError, apiClient } from '@/api/client';
 import { TicketBookingModal } from '@/components/TicketBookingModal';
+import { DatePicker } from '@/components/ui/calendar';
+import { EventCard24 } from '@/components/ui/card-24';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from '@/context/RouterContext';
 import type { BookingItem, EventItem, EventSearchParams } from '@/types/api';
@@ -26,7 +27,7 @@ const INITIAL_FILTERS: Required<EventSearchParams> = {
 };
 
 export function EventsDashboardPage() {
-  const { token, isAuthenticated, logout } = useAuth();
+  const { token, isAuthenticated, isAdmin, logout } = useAuth();
   const { navigate } = useRouter();
 
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -62,7 +63,7 @@ export function EventsDashboardPage() {
         if (err instanceof ApiError) {
           if (err.status === 401) {
             logout();
-            navigate('/login');
+            navigate('/login', { replace: true });
             return;
           }
           setError(err.message);
@@ -78,7 +79,7 @@ export function EventsDashboardPage() {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate('/login');
+      navigate('/login', { replace: true });
       return;
     }
     void loadEvents(activeFilters);
@@ -88,6 +89,7 @@ export function EventsDashboardPage() {
     field: keyof EventSearchParams,
     value: string
   ) => {
+    setError(null);
     setFilters((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -124,7 +126,6 @@ export function EventsDashboardPage() {
   };
 
   const handleBookingSuccess = (booking: BookingItem, bookedEvent: EventItem) => {
-    setSelectedEvent(null);
     setConfirmationMessage(
       `Booked ${booking.tickets} ticket(s) for "${bookedEvent.name}" — Total paid: $${booking.totalPrice.toFixed(2)}.`
     );
@@ -138,7 +139,7 @@ export function EventsDashboardPage() {
   return (
     <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       {/* Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
             Live Inventory
@@ -150,16 +151,29 @@ export function EventsDashboardPage() {
             Filter upcoming events and book tickets with real-time seat availability.
           </p>
         </div>
-        <div className="text-xs font-medium text-muted-foreground">
-          Showing <span className="text-white font-semibold">{events.length}</span>{' '}
-          upcoming event{events.length === 1 ? '' : 's'}
+
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="text-xs font-medium text-muted-foreground">
+            Showing <span className="font-semibold text-white">{events.length}</span>{' '}
+            upcoming event{events.length === 1 ? '' : 's'}
+          </div>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => navigate('/admin')}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-[0_6px_20px_rgba(123,57,252,0.4)] transition hover:bg-[#6a28eb] cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Create Event</span>
+            </button>
+          )}
         </div>
       </div>
 
       {/* Multi-Criteria Search & Filter Bar */}
       <form
         onSubmit={handleSearch}
-        className="mt-8 rounded-2xl border border-white/10 bg-zinc-900/55 p-5 backdrop-blur-xl"
+        className="relative z-20 mt-8 rounded-2xl border border-white/10 bg-zinc-900/55 p-5 backdrop-blur-xl"
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -208,7 +222,7 @@ export function EventsDashboardPage() {
               type="text"
               value={filters.category}
               onChange={(e) => handleFilterChange('category', e.target.value)}
-              placeholder="e.g. Music, Sports, Tech"
+              placeholder="e.g. Concert, Sports, Conference"
               className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-primary focus:outline-none"
             />
           </div>
@@ -259,12 +273,12 @@ export function EventsDashboardPage() {
             >
               Start Date
             </label>
-            <input
+            <DatePicker
               id="search-start-date"
-              type="date"
               value={filters.startDate}
-              onChange={(e) => handleFilterChange('startDate', e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-sm text-white focus:border-primary focus:outline-none [color-scheme:dark]"
+              onChange={(val) => handleFilterChange('startDate', val)}
+              placeholder="From date"
+              className="mt-1.5"
             />
           </div>
 
@@ -275,12 +289,12 @@ export function EventsDashboardPage() {
             >
               End Date
             </label>
-            <input
+            <DatePicker
               id="search-end-date"
-              type="date"
               value={filters.endDate}
-              onChange={(e) => handleFilterChange('endDate', e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-sm text-white focus:border-primary focus:outline-none [color-scheme:dark]"
+              onChange={(val) => handleFilterChange('endDate', val)}
+              placeholder="To date"
+              className="mt-1.5"
             />
           </div>
 
@@ -317,21 +331,32 @@ export function EventsDashboardPage() {
           <button
             type="button"
             onClick={() => setConfirmationMessage(null)}
-            className="text-xs text-emerald-300 hover:underline cursor-pointer"
+            aria-label="Dismiss confirmation"
+            className="rounded p-0.5 text-emerald-300 hover:bg-emerald-500/20 hover:text-white cursor-pointer"
           >
-            Dismiss
+            <X className="h-4 w-4" />
           </button>
         </div>
       )}
 
-      {/* Error Banner */}
+      {/* Dismissible Error Banner */}
       {error && (
         <div
           role="alert"
-          className="mt-6 flex items-center gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+          className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200"
         >
-          <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
-          <span>{error}</span>
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            aria-label="Dismiss error"
+            className="rounded p-0.5 text-red-300 hover:bg-red-500/20 hover:text-white cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
       )}
 
@@ -341,7 +366,7 @@ export function EventsDashboardPage() {
           {[1, 2, 3].map((item) => (
             <div
               key={item}
-              className="h-64 animate-pulse rounded-2xl border border-white/10 bg-zinc-900/40"
+              className="h-96 animate-pulse rounded-2xl border border-white/10 bg-zinc-900/40"
             />
           ))}
         </div>
@@ -357,81 +382,14 @@ export function EventsDashboardPage() {
         </div>
       ) : (
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {events.map((ev) => {
-            const isStarted = new Date(ev.dateTime) <= new Date();
-            const isSoldOut = ev.seatsAvailable === 0;
-            const isDisabled = isStarted || isSoldOut;
-            const buttonLabel = isStarted
-              ? 'Event Started'
-              : isSoldOut
-                ? 'Sold Out'
-                : 'Book';
-
-            return (
-              <article
-                key={ev.id}
-                className="flex flex-col justify-between rounded-2xl border border-white/10 bg-zinc-900/55 p-6 backdrop-blur-xl transition hover:border-primary/40"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-md border border-white/10 bg-black/50 px-2 py-0.5 font-mono text-[11px] text-zinc-300">
-                      {ev.eventCode}
-                    </span>
-                    <span className="rounded-full border border-primary/40 bg-primary/15 px-2.5 py-0.5 text-xs font-medium text-purple-200">
-                      {ev.category}
-                    </span>
-                  </div>
-
-                  <h2 className="mt-4 font-instrument text-3xl leading-tight tracking-tight text-white">
-                    {ev.name}
-                  </h2>
-
-                  <div className="mt-4 space-y-2 text-xs text-zinc-300">
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
-                      <span>{ev.venue}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Calendar className="h-3.5 w-3.5 shrink-0 text-primary" />
-                      <span>{new Date(ev.dateTime).toLocaleString()}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Users className="h-3.5 w-3.5 shrink-0 text-primary" />
-                      <span>
-                        <strong className="text-white">{ev.seatsAvailable}</strong>{' '}
-                        {ev.seatsAvailable === 1 ? 'seat' : 'seats'} available
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4">
-                  <div>
-                    <span className="block text-[11px] uppercase tracking-wider text-muted-foreground">
-                      Ticket Price
-                    </span>
-                    <span className="font-cabin text-xl font-bold text-white">
-                      ${ev.ticketPrice.toFixed(2)}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={isDisabled}
-                    onClick={() => setSelectedEvent(ev)}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-                      isDisabled
-                        ? 'border border-white/10 bg-zinc-800/80 text-zinc-400 cursor-not-allowed'
-                        : 'bg-primary text-primary-foreground shadow-[0_6px_20px_rgba(123,57,252,0.35)] hover:bg-[#6a28eb] cursor-pointer'
-                    }`}
-                  >
-                    <Ticket className="h-4 w-4" />
-                    <span>{buttonLabel}</span>
-                  </button>
-                </div>
-              </article>
-            );
-          })}
+          {events.map((ev, index) => (
+            <EventCard24
+              key={ev.id}
+              event={ev}
+              index={index}
+              onBook={(item) => setSelectedEvent(item)}
+            />
+          ))}
         </div>
       )}
 
@@ -441,9 +399,9 @@ export function EventsDashboardPage() {
           token={token}
           onClose={() => setSelectedEvent(null)}
           onSuccess={handleBookingSuccess}
+          onViewBookings={() => navigate('/bookings')}
         />
       )}
     </main>
   );
 }
-
