@@ -191,7 +191,9 @@ describe('Events API', () => {
           seatsAvailable: 80,
         });
 
-      const response = await request(app).get('/api/events');
+      const response = await request(app)
+        .get('/api/events')
+        .set('Authorization', `Bearer ${userToken}`);
 
       expect(response.status).toBe(200);
       expect(Array.isArray(response.body)).toBe(true);
@@ -200,6 +202,16 @@ describe('Events API', () => {
         'EVT-SOONER',
         'EVT-LATER',
       ]);
+    });
+
+    it('rejects unauthenticated access to /api/events and /api/events/search with 401', async () => {
+      const listRes = await request(app).get('/api/events');
+      expect(listRes.status).toBe(401);
+      expect(listRes.body.error).toBeTruthy();
+
+      const searchRes = await request(app).get('/api/events/search?name=rock');
+      expect(searchRes.status).toBe(401);
+      expect(searchRes.body.error).toBeTruthy();
     });
   });
 
@@ -244,15 +256,21 @@ describe('Events API', () => {
     });
 
     it('filters by name, venue, and category individually', async () => {
-      const byName = await request(app).get('/api/events/search?name=rock');
+      const byName = await request(app)
+        .get('/api/events/search?name=rock')
+        .set('Authorization', `Bearer ${userToken}`);
       expect(byName.status).toBe(200);
       expect(byName.body.map((e: { eventCode: string }) => e.eventCode)).toEqual(['SRCH-1']);
 
-      const byVenue = await request(app).get('/api/events/search?venue=blue%20note');
+      const byVenue = await request(app)
+        .get('/api/events/search?venue=blue%20note')
+        .set('Authorization', `Bearer ${userToken}`);
       expect(byVenue.status).toBe(200);
       expect(byVenue.body.map((e: { eventCode: string }) => e.eventCode)).toEqual(['SRCH-2']);
 
-      const byCategory = await request(app).get('/api/events/search?category=Music');
+      const byCategory = await request(app)
+        .get('/api/events/search?category=Music')
+        .set('Authorization', `Bearer ${userToken}`);
       expect(byCategory.status).toBe(200);
       expect(byCategory.body.map((e: { eventCode: string }) => e.eventCode)).toEqual([
         'SRCH-1',
@@ -263,13 +281,17 @@ describe('Events API', () => {
     it('filters by date range (startDate/endDate) and price range (minPrice/maxPrice)', async () => {
       const startDate = futureIso(4);
       const endDate = futureIso(8);
-      const byDate = await request(app).get(
-        `/api/events/search?startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`
-      );
+      const byDate = await request(app)
+        .get(
+          `/api/events/search?startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`
+        )
+        .set('Authorization', `Bearer ${userToken}`);
       expect(byDate.status).toBe(200);
       expect(byDate.body.map((e: { eventCode: string }) => e.eventCode)).toEqual(['SRCH-2']);
 
-      const byPrice = await request(app).get('/api/events/search?minPrice=50&maxPrice=150');
+      const byPrice = await request(app)
+        .get('/api/events/search?minPrice=50&maxPrice=150')
+        .set('Authorization', `Bearer ${userToken}`);
       expect(byPrice.status).toBe(200);
       expect(byPrice.body.map((e: { eventCode: string }) => e.eventCode)).toEqual([
         'SRCH-1',
@@ -280,9 +302,11 @@ describe('Events API', () => {
     it('combines multiple search filters accurately', async () => {
       const startDate = futureIso(1);
       const endDate = futureIso(10);
-      const combined = await request(app).get(
-        `/api/events/search?category=Music&venue=Madison&minPrice=100&maxPrice=200&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`
-      );
+      const combined = await request(app)
+        .get(
+          `/api/events/search?category=Music&venue=Madison&minPrice=100&maxPrice=200&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`
+        )
+        .set('Authorization', `Bearer ${userToken}`);
 
       expect(combined.status).toBe(200);
       expect(combined.body.map((e: { eventCode: string }) => e.eventCode)).toEqual(['SRCH-1']);
@@ -408,7 +432,9 @@ describe('Events API', () => {
 
       expect([200, 204]).toContain(deleteRes.status);
 
-      const listRes = await request(app).get('/api/events');
+      const listRes = await request(app)
+        .get('/api/events')
+        .set('Authorization', `Bearer ${userToken}`);
       expect(listRes.status).toBe(200);
       expect(listRes.body).toEqual([]);
     });
