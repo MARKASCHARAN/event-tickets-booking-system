@@ -3,6 +3,7 @@ import cors from 'cors';
 import prisma from './config/db';
 import authRouter from './modules/auth/auth.routes';
 import eventRouter from './modules/events/event.routes';
+import bookingRouter from './modules/bookings/booking.routes';
 import { errorMiddleware } from './middlewares/error.middleware';
 
 export const app = express();
@@ -21,6 +22,7 @@ app.get('/api/health', async (_req: Request, res: Response) => {
 
 app.use('/api/auth', authRouter);
 app.use('/api/events', eventRouter);
+app.use('/api', bookingRouter);
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ error: 'Not found' });

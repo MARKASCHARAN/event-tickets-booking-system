@@ -1,5 +1,6 @@
-import { Event, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { ConflictError, NotFoundError, ValidationError } from '../../shared/errors';
+import { EventDTO, serializeEvent } from '../../shared/serializers';
 import {
   eventRepository,
   EventSearchFilters,
@@ -8,18 +9,7 @@ import {
 
 const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
-export interface EventDTO {
-  id: string;
-  eventCode: string;
-  name: string;
-  venue: string;
-  category: string;
-  dateTime: Date;
-  ticketPrice: number;
-  seatsAvailable: number;
-  createdAt: Date;
-  updatedAt: Date;
-}
+export type { EventDTO };
 
 export interface EventPayloadInput {
   eventCode?: unknown;
@@ -39,13 +29,6 @@ export interface EventSearchQueryInput {
   endDate?: unknown;
   minPrice?: unknown;
   maxPrice?: unknown;
-}
-
-function serializeEvent(event: Event): EventDTO {
-  return {
-    ...event,
-    ticketPrice: Number(event.ticketPrice),
-  };
 }
 
 function parseRequiredString(value: unknown, fieldName: string): string {
