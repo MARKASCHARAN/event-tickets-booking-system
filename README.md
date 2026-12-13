@@ -2,12 +2,12 @@
 
 **Submission for the Incubyte Software Craftsperson Apprenticeship Assessment (TDD Kata)** — A full-stack Event Ticket Booking System I designed, built using strict Test-Driven Development (Red-Green-Refactor), and deployed end-to-end across PostgreSQL, Node.js/Express, React, Docker, and GitHub Actions.
 
-[![Live Walkthrough (YouTube)](https://img.shields.io/badge/Live_Walkthrough-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://...........)
+[![Live Walkthrough (YouTube)](https://img.shields.io/badge/Live_Walkthrough-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/O4A2yE_wQs8)
 [![Live Web App (Vercel)](https://img.shields.io/badge/Live_Web_App-Vercel-7B39FC?style=for-the-badge&logo=vercel&logoColor=white)](https://event-tickets-booking-system.vercel.app)
 [![Live API Health Check (Render)](https://img.shields.io/badge/API_Health_Check-Render-10B981?style=for-the-badge&logo=render&logoColor=white)](https://eventix-api-7ccx.onrender.com/api/health)
 [![System Architecture](https://img.shields.io/badge/Architecture-Deep_Dive-3B82F6?style=for-the-badge&logo=readthedocs&logoColor=white)](./ARCHITECTURE.md)
 
-- **Live Walkthrough video (YouTube):** [https://...........](https://...........)
+- **Live Walkthrough video (YouTube):** [https://youtu.be/O4A2yE_wQs8](https://youtu.be/O4A2yE_wQs8)
 - **Live Web App (Vercel):** [https://event-tickets-booking-system.vercel.app](https://event-tickets-booking-system.vercel.app)
 - **Live API Health Check (Render):** [https://eventix-api-7ccx.onrender.com/api/health](https://eventix-api-7ccx.onrender.com/api/health)
 - **System Architecture & Hardening Deep Dive:** [ARCHITECTURE.md](./ARCHITECTURE.md)
