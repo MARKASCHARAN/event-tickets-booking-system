@@ -1,6 +1,8 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import prisma from './config/db';
+import authRouter from './modules/auth/auth.routes';
+import { errorMiddleware } from './middlewares/error.middleware';
 
 export const app = express();
 
@@ -15,6 +17,10 @@ app.get('/api/health', async (_req: Request, res: Response) => {
     res.status(503).json({ status: 'error', database: 'disconnected' });
   }
 });
+
+app.use('/api/auth', authRouter);
+
+app.use(errorMiddleware);
 
 export default app;
 
