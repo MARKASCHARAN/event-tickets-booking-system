@@ -463,11 +463,56 @@ describe('Events API', () => {
 
     it('returns 404 when deleting a non-existent event ID', async () => {
       const notFoundRes = await request(app)
-        .delete('/api/events/non-existent-event-id')
+        .delete('/api/events/00000000-0000-4000-8000-000000000000')
         .set('Authorization', `Bearer ${adminToken}`);
 
       expect(notFoundRes.status).toBe(404);
       expect(notFoundRes.body.error).toBeTruthy();
+    });
+
+    it('returns 400 for malformed UUID parameters on update and delete', async () => {
+      const putRes = await request(app)
+        .put('/api/events/not-a-valid-uuid')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'Should Fail' });
+
+      expect(putRes.status).toBe(400);
+      expect(putRes.body.error).toBe('Invalid resource ID format');
+
+      const deleteRes = await request(app)
+        .delete('/api/events/not-a-valid-uuid')
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(deleteRes.status).toBe(400);
+      expect(deleteRes.body.error).toBe('Invalid resource ID format');
+    });
+
+    it('returns 409 when deleting an event that has active bookings', async () => {
+      const createRes = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          eventCode: 'EVT-ACTIVE-BOOKINGS',
+          name: 'Booked Event',
+          venue: 'Main Arena',
+          category: 'Music',
+          dateTime: futureIso(5),
+          ticketPrice: 50,
+          seatsAvailable: 20,
+        });
+
+      const bookRes = await request(app)
+        .post(`/api/events/${createRes.body.id}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 2 });
+      expect(bookRes.status).toBe(201);
+
+      const deleteRes = await request(app)
+        .delete(`/api/events/${createRes.body.id}`)
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(deleteRes.status).toBe(409);
+      expect(deleteRes.body.error).toBe('Cannot delete event with existing bookings');
     });
   });
 });

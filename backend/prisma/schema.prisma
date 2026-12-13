@@ -39,6 +39,10 @@ model Event {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   bookings       Booking[]
+
+  @@index([dateTime])
+  @@index([category])
+  @@index([ticketPrice])
 }
 
 model Booking {
@@ -50,7 +54,7 @@ model Booking {
   bookedAt   DateTime      @default(now())
   status     BookingStatus @default(confirmed)
   user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  event      Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  event      Event         @relation(fields: [eventId], references: [id], onDelete: Restrict)
 
   @@index([userId])
   @@index([eventId])

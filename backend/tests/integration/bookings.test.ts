@@ -404,5 +404,29 @@ describe('Bookings & Seat Management API', () => {
       expect(updatedEvent?.seatsAvailable).toBe(10);
     });
   });
+
+  describe('Malformed UUID regression checks', () => {
+    it('returns 400 for malformed UUID parameters on book, add-seats, and cancel routes', async () => {
+      const bookRes = await request(app)
+        .post('/api/events/not-a-uuid/book')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 1 });
+      expect(bookRes.status).toBe(400);
+      expect(bookRes.body.error).toBe('Invalid resource ID format');
+
+      const addSeatsRes = await request(app)
+        .post('/api/events/not-a-uuid/add-seats')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 5 });
+      expect(addSeatsRes.status).toBe(400);
+      expect(addSeatsRes.body.error).toBe('Invalid resource ID format');
+
+      const cancelRes = await request(app)
+        .post('/api/bookings/not-a-uuid/cancel')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(cancelRes.status).toBe(400);
+      expect(cancelRes.body.error).toBe('Invalid resource ID format');
+    });
+  });
 });
 

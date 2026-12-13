@@ -1,5 +1,7 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
 import prisma from './config/db';
 import authRouter from './modules/auth/auth.routes';
 import eventRouter from './modules/events/event.routes';
@@ -8,8 +10,18 @@ import { errorMiddleware } from './middlewares/error.middleware';
 
 export const app = express();
 
+const authRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many authentication attempts, please try again later' },
+  skip: () => process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST),
+});
+
+app.use(helmet());
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10kb' }));
 
 app.get('/api/health', async (_req: Request, res: Response) => {
   try {
@@ -20,7 +32,7 @@ app.get('/api/health', async (_req: Request, res: Response) => {
   }
 });
 
-app.use('/api/auth', authRouter);
+app.use('/api/auth', authRateLimiter, authRouter);
 app.use('/api/events', eventRouter);
 app.use('/api', bookingRouter);
 
@@ -31,4 +43,3 @@ app.use((_req: Request, res: Response) => {
 app.use(errorMiddleware);
 
 export default app;
-
