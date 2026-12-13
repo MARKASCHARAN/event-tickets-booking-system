@@ -12,6 +12,7 @@ import {
 import { ApiError, apiClient } from '@/api/client';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { TicketCard } from '@/components/ui/ticket-card';
+import { formatPrice } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from '@/context/RouterContext';
 import type { BookingWithEventItem } from '@/types/api';
@@ -259,7 +260,7 @@ export function MyBookingsPage() {
                         {booking.tickets === 1 ? 'ticket' : 'tickets'}
                       </span>
                       <span className="font-cabin text-2xl font-bold text-white">
-                        ${booking.totalPrice.toFixed(2)}
+                        {formatPrice(booking.totalPrice)}
                       </span>
                     </div>
 

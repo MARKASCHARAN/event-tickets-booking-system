@@ -12,6 +12,7 @@ import { ApiError, apiClient } from '@/api/client';
 import { TicketBookingModal } from '@/components/TicketBookingModal';
 import { DatePicker } from '@/components/ui/calendar';
 import { EventCard24 } from '@/components/ui/card-24';
+import { formatPrice } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from '@/context/RouterContext';
 import type { BookingItem, EventItem, EventSearchParams } from '@/types/api';
@@ -127,7 +128,7 @@ export function EventsDashboardPage() {
 
   const handleBookingSuccess = (booking: BookingItem, bookedEvent: EventItem) => {
     setConfirmationMessage(
-      `Booked ${booking.tickets} ticket(s) for "${bookedEvent.name}" — Total paid: $${booking.totalPrice.toFixed(2)}.`
+      `Booked ${booking.tickets} ticket(s) for "${bookedEvent.name}" — Total paid: ${formatPrice(booking.totalPrice)}.`
     );
     void loadEvents(activeFilters);
   };
@@ -233,7 +234,7 @@ export function EventsDashboardPage() {
                 htmlFor="search-min-price"
                 className="block text-xs font-medium text-zinc-300"
               >
-                Min Price ($)
+                Min Price (₹)
               </label>
               <input
                 id="search-min-price"
@@ -251,7 +252,7 @@ export function EventsDashboardPage() {
                 htmlFor="search-max-price"
                 className="block text-xs font-medium text-zinc-300"
               >
-                Max Price ($)
+                Max Price (₹)
               </label>
               <input
                 id="search-max-price"
@@ -260,7 +261,7 @@ export function EventsDashboardPage() {
                 step="0.01"
                 value={filters.maxPrice}
                 onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
-                placeholder="500"
+                placeholder="2000"
                 className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-primary focus:outline-none"
               />
             </div>

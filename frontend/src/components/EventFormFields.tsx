@@ -236,7 +236,7 @@ export function EventFormFields({
           htmlFor={`${idPrefix}-price`}
           className="block text-xs font-medium text-zinc-300"
         >
-          Ticket Price ($)
+          Ticket Price (₹)
         </label>
         <input
           id={`${idPrefix}-price`}
@@ -245,7 +245,7 @@ export function EventFormFields({
           step="0.01"
           value={values.ticketPrice}
           onChange={(e) => onChange('ticketPrice', e.target.value)}
-          placeholder="49.99"
+          placeholder="799"
           className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-primary focus:outline-none"
         />
       </div>

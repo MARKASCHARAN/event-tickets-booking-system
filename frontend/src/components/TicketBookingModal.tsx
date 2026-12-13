@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { ApiError, apiClient } from '@/api/client';
 import { TicketCard } from '@/components/ui/ticket-card';
+import { formatPrice } from '@/lib/utils';
 import type { BookingItem, EventItem } from '@/types/api';
 
 interface TicketBookingModalProps {
@@ -218,7 +219,7 @@ export function TicketBookingModal({
             <span>
               Ticket Price:{' '}
               <strong className="text-white">
-                ${event.ticketPrice.toFixed(2)}
+                {formatPrice(event.ticketPrice)}
               </strong>
             </span>
             <span>
@@ -304,7 +305,7 @@ export function TicketBookingModal({
               Total Price
             </span>
             <span className="font-cabin text-xl font-bold text-white">
-              ${liveTotal.toFixed(2)}
+              {formatPrice(liveTotal)}
             </span>
           </div>
 

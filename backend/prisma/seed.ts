@@ -53,7 +53,7 @@ async function seed() {
       venue: 'Brooklyn Steel, NY',
       category: 'Concert',
       dateTime: futureDate(10, 20),
-      ticketPrice: 65.0,
+      ticketPrice: 799,
       seatsAvailable: 120,
     },
     {
@@ -62,7 +62,7 @@ async function seed() {
       venue: 'Moscone West, San Francisco',
       category: 'Conference',
       dateTime: futureDate(16, 17),
-      ticketPrice: 149.0,
+      ticketPrice: 1499,
       seatsAvailable: 85,
     },
     {
@@ -71,7 +71,7 @@ async function seed() {
       venue: 'National Arena, Chicago',
       category: 'Sports',
       dateTime: futureDate(23, 18),
-      ticketPrice: 95.0,
+      ticketPrice: 999,
       seatsAvailable: 40,
     },
     {
@@ -80,7 +80,7 @@ async function seed() {
       venue: 'Lyric Theatre, London',
       category: 'Theatre',
       dateTime: futureDate(30, 19),
-      ticketPrice: 80.0,
+      ticketPrice: 650,
       seatsAvailable: 30,
     },
     {
@@ -89,7 +89,7 @@ async function seed() {
       venue: 'Skyline Terrace, Austin',
       category: 'Concert',
       dateTime: futureDate(37, 21),
-      ticketPrice: 35.0,
+      ticketPrice: 499,
       seatsAvailable: 12,
     },
     {
@@ -98,7 +98,7 @@ async function seed() {
       venue: 'Royal Albert Hall, London',
       category: 'Concert',
       dateTime: futureDate(45, 20),
-      ticketPrice: 110.0,
+      ticketPrice: 1299,
       seatsAvailable: 0,
     },
   ];

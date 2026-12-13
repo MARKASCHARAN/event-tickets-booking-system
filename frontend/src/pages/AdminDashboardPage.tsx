@@ -20,6 +20,7 @@ import {
   validateAndBuildEventPayload,
   type EventFormValues,
 } from '@/components/EventFormFields';
+import { formatPrice } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from '@/context/RouterContext';
 import type { EventItem } from '@/types/api';
@@ -387,7 +388,7 @@ export function AdminDashboardPage() {
                         {ev.category}
                       </span>
                       <span className="font-cabin text-sm font-bold text-white">
-                        ${ev.ticketPrice.toFixed(2)}
+                        {formatPrice(ev.ticketPrice)}
                       </span>
                     </div>
 

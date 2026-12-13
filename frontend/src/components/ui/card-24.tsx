@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { formatPrice } from '@/lib/utils';
 import type { EventItem } from '@/types/api';
 
 function getCategoryCoverUrl(category: string): string {
@@ -144,7 +145,7 @@ export function EventCard24({ event, index = 0, onBook }: EventCard24Props) {
               Ticket Price
             </span>
             <span className="font-cabin text-xl font-bold text-white">
-              ${event.ticketPrice.toFixed(2)}
+              {formatPrice(event.ticketPrice)}
             </span>
           </div>
 

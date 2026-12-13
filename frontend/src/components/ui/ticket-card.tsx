@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatPrice } from '@/lib/utils';
 import type { BookingStatus } from '@/types/api';
 import './ticket-card.css';
 
@@ -57,7 +58,7 @@ export function TicketCard({
           </div>
           <div>
             <dt>Total Paid</dt>
-            <dd>${totalPrice.toFixed(2)}</dd>
+            <dd>{formatPrice(totalPrice)}</dd>
           </div>
           <div>
             <dt>Status</dt>
